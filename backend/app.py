@@ -1,9 +1,5 @@
-<<<<<<< Updated upstream
-from flask import Flask, render_template, request, redirect
-=======
 from flask import Flask, request, jsonify, session
 from flask_cors import CORS
->>>>>>> Stashed changes
 import sqlite3  
 import os
 
@@ -11,25 +7,16 @@ import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, 'LoginData.db')
 
-app = Flask(
-    __name__,
-    template_folder='../frontend/templates'
-    )
-
+app = Flask(__name__)
+    # __name__,
+    # template_folder='../frontend/templates'
+    # )
 app.secret_key = os.urandom(24) #genrates random 
 
-<<<<<<< Updated upstream
-@app.route('/') #Home pg
-def login():
-    return render_template('login.html') #Takes to login pg
-
-@app.route('/login_validation', methods=['POST'])
-=======
 # Allow React frontend to communicate with Flask
 CORS(app,
      origins=["http://localhost:5173"],
      supports_credentials=True) # Allows cookies to travel between diff ports
-
 
 # Database connection
 def get_db_connection():
@@ -57,15 +44,12 @@ def get_db_connection():
 #         return redirect('/')
 
 @app.route('/login_validation', methods=['POST']) #Login API
->>>>>>> Stashed changes
 def login_validation():
-    email = request.form.get('email') #req for the email
-    password = request.form.get('password') # for pass
+    data = request.get_json()
 
-<<<<<<< Updated upstream
     connection = sqlite3.connect(DB_PATH) #connect to DB
     cursor = connection.cursor()
-=======
+
     email = data.get('email') #req for email
     password = data.get('password') #req for pass
 
@@ -75,20 +59,8 @@ def login_validation():
         "SELECT * FROM USERS WHERE email=? AND password=?",
         (email,password)
     ).fetchone()
->>>>>>> Stashed changes
-
-    user = cursor.execute("SELECT * FROM USERS WHERE email=? AND password=?",(email,password)).fetchall() # Checks if the both matches 
     connection.close()
-    if len(user) > 0: # If the user exists in the database with the correct email and pass
-        return redirect(f'/home?fname={user[0][0]}&lname={user[0][1]}&email={user[0][2]}')
-    else:
-        return redirect('/')
 
-<<<<<<< Updated upstream
-@app.route('/signUp')
-def signUp():
-    return render_template('signUp.html')
-=======
     if user: # If registered user
         session['email'] = user['email'] # Stores the email in the seesions
         return jsonify({
@@ -101,39 +73,69 @@ def signUp():
             }
         }), 200
     
->>>>>>> Stashed changes
+    return jsonify({
+        "success": False,
+        "message": "Invalid email or password"
+    }), 401
 
-@app.route('/home')
-def home():
-    fname = request.args.get('fname')
-    lname = request.args.get('lname')
-    email = request.args.get('email')
+# @app.route('/signUp')
+# def signUp():
+#     return render_template('signUp.html')
 
-    return render_template('home.html', fname=fname, lname=lname, email=email) #Sending the data to frontend
+# @app.route('/home')
+# def home():
+#     fname = request.args.get('fname')
+#     lname = request.args.get('lname')
+#     email = request.args.get('email')
+
+#     return render_template('home.html', fname=fname, lname=lname, email=email) #Sending the data to frontend
+
+# @app.route('/add_user', methods=['POST'])
+# def add_user():
+#     fname = request.form.get('fname')
+#     lname = request.form.get('lname')
+#     email = request.form.get('email')
+#     password = request.form.get('password')
+
+#     connection = get_db_connection()
+
+#     ans = cursor.execute("select * from USERS where email=? AND password=?", (email, password)).fetchall()
+
+#     if len(ans) > 0:
+#         connection.close()
+#         return render_template('login.html')
+#     else:
+#         cursor.execute("INSERT INTO USERS(first_name, last_name, email, password)values(?, ?, ?, ?)", (fname, lname, email, password))
+#         connection.commit()
+#         connection.close()
+#         return render_template('login.html')
 
 @app.route('/add_user', methods=['POST'])
 def add_user():
-    fname = request.form.get('fname')
-    lname = request.form.get('lname')
-    email = request.form.get('email')
-    password = request.form.get('password')
 
-    connection = sqlite3.connect(DB_PATH)
-    cursor = connection.cursor()
+    data = request.get_json()
 
-    ans = cursor.execute("select * from USERS where email=? AND password=?", (email, password)).fetchall()
+    fname = data.get('fname')
+    lname = data.get('lname')
+    email = data.get('email')
+    password = data.get('password')
 
-    if len(ans) > 0:
+    if not all([fname, lname, email, password]):
+        return jsonify({
+            "success": False,
+            "message": "All fields are required"
+        }), 400
+
+    connection = get_db_connection()
+
+    existing_user = connection.execute(
+        "SELECT * FROM USERS WHERE email=?",
+        (email,)
+    ).fetchone()
+
+    if existing_user:
         connection.close()
-        return render_template('login.html')
-    else:
-        cursor.execute("INSERT INTO USERS(first_name, last_name, email, password)values(?, ?, ?, ?)", (fname, lname, email, password))
-        connection.commit()
-        connection.close()
-        return render_template('login.html')
-
-<<<<<<< Updated upstream
-=======
+        
         return jsonify({
             "success": False,
             "message": "Email already registered"
@@ -219,6 +221,6 @@ def save_income():
         "success": True,
         "message": "Income saved successfully"
     }), 201
->>>>>>> Stashed changes
+
 if __name__ == '__main__':
     app.run(debug=True)
