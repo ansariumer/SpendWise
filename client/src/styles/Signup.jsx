@@ -13,7 +13,9 @@ function Signup() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSignup = async () => {
+  const handleSignup = async (e) => {
+    
+    e.preventDefault();
 
     try {
       const response = await fetch(
