@@ -22,7 +22,7 @@ CORS(app,
 def get_db_connection():
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
-    connection.execute("RRAGMA foreign_keys = ON")
+    connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
 # @app.route('/') #Home pg
@@ -46,9 +46,6 @@ def get_db_connection():
 @app.route('/login_validation', methods=['POST']) #Login API
 def login_validation():
     data = request.get_json()
-
-    connection = sqlite3.connect(DB_PATH) #connect to DB
-    cursor = connection.cursor()
 
     email = data.get('email') #req for email
     password = data.get('password') #req for pass
@@ -210,7 +207,7 @@ def save_income():
     connection = get_db_connection()
 
     connection.execute(
-        "INSERT INTO SAVE_INCOME(email, amount) VALUES(?, ?)",
+        "INSERT INTO SAVE_INCOME(email, income) VALUES(?, ?)",
         (user_email, income_amount)
     )
 
