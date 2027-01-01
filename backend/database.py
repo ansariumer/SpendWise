@@ -16,6 +16,12 @@ cmd1 = """CREATE TABLE IF NOT EXISTS USERS(first_name varchar(50),
                                         password varchar(50) not null)""" 
 cursor.execute(cmd1) #This executes the command
 
+<<<<<<< Updated upstream
+=======
+cmd2 = """CREATE TABLE IF NOT EXISTS SAVE_INCOME(email varchar(50),
+                                                income REAL NOT NULL,
+                                                FOREIGN KEY(email) REFERENCES USERS(email))"""
+>>>>>>> Stashed changes
 
 connection.commit()
 connection.close()
@@ -23,6 +29,19 @@ connection.close()
 # # cursor.execute(cmd2)
 # # connection.commit() #Saves the changes in DB
 
+<<<<<<< Updated upstream
 # asw = cursor.execute("SELECT * FROM USERS").fetchall()
 # for i in asw:
 #     print(i)
+=======
+
+connection.commit()
+# connection.close()
+# cmd2 = """INSERT INTO USERS(first_name, last_name, email, password)values('umer', 'ansari', 'ansariumerr@gmail.com', 'a')"""
+# cursor.execute(cmd2)
+# connection.commit() #Saves the changes in DB
+
+asw = cursor.execute("SELECT * FROM SAVE_INCOME").fetchall()
+for i in asw:
+    print(i)  
+>>>>>>> Stashed changes
