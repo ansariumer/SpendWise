@@ -30,6 +30,6 @@ connection.commit()
 # cursor.execute(cmd2)
 # connection.commit() #Saves the changes in DB
 
-asw = cursor.execute("SELECT * FROM SAVE_INCOME").fetchall()
+asw = cursor.execute("SELECT * FROM USERS").fetchall()
 for i in asw:
     print(i)

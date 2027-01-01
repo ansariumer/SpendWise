@@ -8,9 +8,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, 'LoginData.db')
 
 app = Flask(__name__)
-    # __name__,
-    # template_folder='../frontend/templates'
-    # )
+
 app.secret_key = os.urandom(24) #genrates random 
 
 # Allow React frontend to communicate with Flask
@@ -24,24 +22,6 @@ def get_db_connection():
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
-
-# @app.route('/') #Home pg
-# def login():
-#     return render_template('login.html') #Takes to login pg
-
-# @app.route('/login_validation', methods=['POST'])
-# def login_validation():
-#     email = request.form.get('email') #req for the email
-#     password = request.form.get('password') # for pass
-
-#     connection = get_db_connection()
-
-#     user = cursor.execute("SELECT * FROM USERS WHERE email=? AND password=?",(email,password)).fetchall() # Checks if the both matches 
-#     connection.close()
-#     if len(user) > 0: # If the user exists in the database with the correct email and pass
-#         return redirect(f'/home?fname={user[0][0]}&lname={user[0][1]}&email={user[0][2]}')
-#     else:
-#         return redirect('/')
 
 @app.route('/login_validation', methods=['POST']) #Login API
 def login_validation():
@@ -74,38 +54,6 @@ def login_validation():
         "success": False,
         "message": "Invalid email or password"
     }), 401
-
-# @app.route('/signUp')
-# def signUp():
-#     return render_template('signUp.html')
-
-# @app.route('/home')
-# def home():
-#     fname = request.args.get('fname')
-#     lname = request.args.get('lname')
-#     email = request.args.get('email')
-
-#     return render_template('home.html', fname=fname, lname=lname, email=email) #Sending the data to frontend
-
-# @app.route('/add_user', methods=['POST'])
-# def add_user():
-#     fname = request.form.get('fname')
-#     lname = request.form.get('lname')
-#     email = request.form.get('email')
-#     password = request.form.get('password')
-
-#     connection = get_db_connection()
-
-#     ans = cursor.execute("select * from USERS where email=? AND password=?", (email, password)).fetchall()
-
-#     if len(ans) > 0:
-#         connection.close()
-#         return render_template('login.html')
-#     else:
-#         cursor.execute("INSERT INTO USERS(first_name, last_name, email, password)values(?, ?, ?, ?)", (fname, lname, email, password))
-#         connection.commit()
-#         connection.close()
-#         return render_template('login.html')
 
 @app.route('/add_user', methods=['POST'])
 def add_user():
@@ -152,26 +100,6 @@ def add_user():
         "success": True,
         "message": "Account created successfully"
     }), 201
-
-# @app.route('/add_income', methods=['GET']) #When the user clicks on add income
-# def add_income():
-#     return render_template('addincome.html')
-
-# @app.route('/add_expense') #When the user clicks on add expense
-# def add_expense():
-#     return render_template('addexpense.html')
-
-# @app.route('/save_income', methods=['POST'])
-# def save_income():
-#     income_amount = request.form.get('income_amount')
-
-#     connection = get_db_connection()
-
-#     cursor.execute("INSERT INTO SAVE_INCOME(amount)values(?)", (income_amount,))
-#     connection.commit()
-#     connection.close()
-#     return render_template('home.html')
-
 
 @app.route('/save_income', methods=['POST'])
 def save_income():
